@@ -1,0 +1,25 @@
+{
+  "name": "sundial-simulation",
+  "version": "1.0.0",
+  "description": "古代天文历法日晷模拟全栈应用",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test_sundial.js",
+    "test:api": "node test_api.js",
+    "test:all": "node test_sundial.js && node test_api.js",
+    "test:watch": "node --watch test_sundial.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "cors": "^2.8.5"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "keywords": ["sundial", "astronomy", "calendar", "chinese-calendar", "canvas"],
+  "author": "Ancient Astronomy Lab",
+  "license": "MIT"
+}

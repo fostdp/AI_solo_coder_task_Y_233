@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代天文历法日晷模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', 'SimSun', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #d4a574;
+            border-radius: 10px;
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #b8860b;
+            font-size: 1.1em;
+        }
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .canvas-container {
+            flex: 1;
+            min-width: 600px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #d4a574;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        #sundialCanvas {
+            display: block;
+            margin: 0 auto;
+            background: radial-gradient(circle, #2c2c2c 0%, #1a1a1a 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(212, 165, 116, 0.3);
+        }
+        .controls {
+            width: 350px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #d4a574;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .control-group {
+            margin-bottom: 25px;
+        }
+        .control-group h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            border-bottom: 1px solid #d4a574;
+            padding-bottom: 8px;
+        }
+        .control-item {
+            margin-bottom: 15px;
+        }
+        .control-item label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e8e8e8;
+            font-size: 0.95em;
+        }
+        .control-item input[type="range"] {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #3a3a3a, #5a5a5a);
+            border-radius: 4px;
+            outline: none;
+        }
+        .control-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #ffd700;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .control-item select {
+            width: 100%;
+            padding: 10px;
+            background: #2a2a2a;
+            color: #e8e8e8;
+            border: 1px solid #d4a574;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        .value-display {
+            text-align: right;
+            color: #ffd700;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .info-panel {
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid #d4a574;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        .info-label {
+            color: #b8860b;
+        }
+        .info-value {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #d4a574, #b8860b);
+            color: #1a1a1a;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: linear-gradient(135deg, #ffd700, #d4a574);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .snapshots {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .snapshot-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border-left: 3px solid #ffd700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .snapshot-item:hover {
+            background: rgba(255, 215, 0, 0.1);
+        }
+        .snapshot-name {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .snapshot-info {
+            font-size: 0.8em;
+            color: #aaa;
+        }
+        .snapshot-meta {
+            font-size: 0.75em;
+            color: #666;
+            margin-top: 3px;
+            padding-top: 3px;
+            border-top: 1px dotted #444;
+        }
+        .city-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 5px;
+        }
+        .city-btn {
+            padding: 4px 10px;
+            background: #3a3a4a;
+            border: 1px solid #555;
+            color: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .city-btn:hover {
+            background: #4a4a5a;
+            border-color: #ffd700;
+        }
+        .term-info {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 4px;
+            border-left: 3px solid #ffd700;
+        }
+        .term-info-name {
+            font-weight: bold;
+            color: #ffd700;
+            font-size: 14px;
+        }
+        .term-info-detail {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 2px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border: none !important;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%) !important;
+        }
+        .analysis-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #1a1a2e;
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 450px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+        .analysis-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            color: #888;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .analysis-close:hover {
+            color: #fff;
+        }
+        .analysis-header {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #333;
+        }
+        .analysis-section {
+            margin-bottom: 15px;
+        }
+        .analysis-title {
+            font-size: 14px;
+            color: #b8860b;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .analysis-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            margin-bottom: 4px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .analysis-item span:first-child {
+            color: #aaa;
+        }
+        .analysis-item span:last-child {
+            color: #fff;
+            font-weight: bold;
+        }
+        .animation-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .animation-control label {
+            margin: 0;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #3a3a3a;
+            transition: .4s;
+            border-radius: 26px;
+        }
+        .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider-toggle {
+            background-color: #ffd700;
+        }
+        input:checked + .slider-toggle:before {
+            transform: translateX(24px);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2a2a2a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4a574;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffd700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>☀ 古代天文历法日晷模拟 ☀</h1>
+            <p class="subtitle">基于浑天坐标系与赤道日晷投影模型的晷影计算与可视化</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="sundialCanvas" width="600" height="600"></canvas>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <h3>⚙ 位置与时间设置</h3>
+                    
+                    <div class="control-item">
+                        <label>地理纬度</label>
+                        <input type="range" id="latitude" min="10" max="50" step="0.1" value="39.9">
+                        <div class="value-display" id="latitudeValue">39.9° N</div>
+                    </div>
+                    
+                    <div class="control-item">
+                        <label>地理经度</label>
+                        <input type="number" id="longitude" min="73" max="135" step="0.1" value="116.4">
+                    </div>
+
+                    <div class="control-item">
+                        <label>城市预设</label>
+                        <div id="cityPresets" class="city-presets"></div>
+                    </div>
+                    
+                    <div class="control-item">
+                        <label>二十四节气</label>
+                        <select id="solarTerm"></select>
+                        <div id="solarTermInfo" class="term-info"></div>
+                    </div>
+                    
+                    <div class="control-item">
+                        <label>时刻 (小时)</label>
+                        <input type="range" id="hour" min="5" max="19" step="0.1" value="12">
+                        <div class="value-display" id="hourValue">12:00</div>
+                    </div>
+                    
+                    <div class="control-item">
+                        <div class="animation-control">
+                            <label>动画演示</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="animationToggle">
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="control-item">
+                        <label>动画速度</label>
+                        <input type="range" id="animationSpeed" min="1" max="50" step="1" value="10">
+                        <div class="value-display" id="speedValue">10x</div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>📊 浑天仪数据</h3>
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <span class="info-label">太阳方位:</span>
+                            <span class="info-value" id="azimuth">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">太阳高度:</span>
+                            <span class="info-value" id="altitude">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">晷影长度:</span>
+                            <span class="info-value" id="shadowLength">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">赤道日:</span>
+                            <span class="info-value" id="shichen">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">太阳时:</span>
+                            <span class="info-value" id="timeError">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">黄道度:</span>
+                            <span class="info-value" id="declination">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">黄经度:</span>
+                            <span class="info-value" id="solarLongitude">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h3>💾 快照与分析</h3>
+                    <div class="btn-group">
+                        <button class="btn" id="saveSnapshot">保存快照</button>
+                        <button class="btn" id="refreshSnapshots">刷新</button>
+                        <button class="btn" id="clearTrail">清除轨迹</button>
+                        <button class="btn btn-primary" id="analyzeBtn">精度分析</button>
+                    </div>
+                    <div class="snapshots" id="snapshotsList">
+                        <p style="color: #888; text-align: center; padding: 20px;">暂无快照</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="analysisPanel" class="analysis-panel" style="display: none;">
+        <div class="analysis-close" onclick="document.getElementById('analysisPanel').style.display='none'">×</div>
+        <div id="analysisContent"></div>
+    </div>
+    
+    <script src="astronomy.js?v=7"></script>
+    <script src="sundial.js?v=7"></script>
+    <script src="app.js?v=7"></script>
+</body>
+</html>
